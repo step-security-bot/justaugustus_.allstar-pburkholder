@@ -21,6 +21,9 @@ on:
 env:
   ARTIFACT_DIR: /tmp/artifacts
 
+permissions:
+  contents: read
+
 jobs:
   scan:
     runs-on: ubuntu-latest
@@ -32,6 +35,11 @@ jobs:
       options: --user root
     environment: prod
     steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@ec9f2d5744a09debf3a187a3f4f675c53b671911 # v2.13.0
+        with:
+          egress-policy: audit
+
       - name: Create Artifact Directory
         run: mkdir $ARTIFACT_DIR
       - name: Run AllStar Policy Check
@@ -57,6 +65,11 @@ jobs:
     needs: scan
     environment: prod
     steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@ec9f2d5744a09debf3a187a3f4f675c53b671911 # v2.13.0
+        with:
+          egress-policy: audit
+
       - name: Download scan artifacts
         uses: actions/download-artifact@c850b930e6ba138125429b7e5c93fc707a7f8427 # @4.1.4
         with:
